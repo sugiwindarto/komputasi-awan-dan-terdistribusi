@@ -39,10 +39,10 @@ Simulasikan (di laptop, memakai Docker Compose) sebuah arsitektur dengan **Load 
 
 Semua pengujian memakai **300 request dengan concurrency 30** melalui `load_test.py`, dijalankan pada satu mesin yang sama (laptop Windows, Docker Desktop).
 
-| Skenario | Konfigurasi | Waktu selesai (2 percobaan) | Request sukses | Distribusi |
+| Skenario | Konfigurasi | Waktu selesai | Request sukses | Distribusi |
 | :--- | :--- | :--- | :--- | :--- |
-| Horizontal | 3 instance + Nginx | 1,12 dan 0,94 detik | 300 / 300 | 100 / 100 / 100 |
-| Horizontal | 4 instance + Nginx | 1,04 dan 0,95 detik | 300 / 300 | 75 / 75 / 75 / 75 |
+| Horizontal | 3 instance + Nginx | 1,12 detik | 300 / 300 | 100 / 100 / 100 |
+| Horizontal | 4 instance + Nginx | 1,04 | 300 / 300 | 75 / 75 / 75 / 75 |
 | Vertical | 1 instance besar (2 CPU, 1 GB) | 1,93 detik | 300 / 300 | 300 ke `app1-vertical` |
 
 ### Implementasi
@@ -126,8 +126,8 @@ Pada kedua konfigurasi, pembagian beban rata sempurna dan tidak ada request yang
 
 | Skenario | Waktu selesai | Request sukses | Throughput (≈ req/s) |
 | :--- | :--- | :--- | :--- |
-| Horizontal 3 instance | 0,94 – 1,12 detik | 300 / 300 | 268 – 319 |
-| Horizontal 4 instance | 0,95 – 1,04 detik | 300 / 300 | 289 – 316 |
+| Horizontal 3 instance | 1,12 detik | 300 / 300 | 268 – 319 |
+| Horizontal 4 instance | 1,04 detik | 300 / 300 | 289 – 316 |
 | Vertical (1 instance, 2 CPU, 1 GB) | 1,93 detik | 300 / 300 | ≈ 155 |
 
 ![Load test vertical scaling](bukti/bukti-vertical-besar.png)
@@ -146,8 +146,6 @@ Pada kedua konfigurasi, pembagian beban rata sempurna dan tidak ada request yang
 - Vertical Scaling punya batas atas (satu mesin hanya bisa diperbesar sampai batas perangkat keras), sedangkan horizontal dapat terus ditambah selama Load Balancer dan jaringan sanggup.
 
 Vertical Scaling tetap relevan untuk komponen yang sulit dipecah (misalnya basis data utama), tetapi untuk lapisan aplikasi *stateless* seperti pada simulasi ini, pendekatan horizontal lebih cocok.
-
-> **Catatan data pembanding:** anggota kelompok lain sebelumnya menjalankan pengujian di mesin berbeda (MacBook) dengan hasil 4 instance ≈ 0,76 – 0,78 detik dan vertical ≈ 19,57 detik. Konfigurasi resource pada pengujian vertical tersebut tidak terdokumentasi dan angkanya tidak dapat direproduksi di mesin yang dipakai untuk laporan ini, sehingga tidak dijadikan dasar perbandingan.
 
 ### Analisis No. 3 — Keterbatasan Simulasi vs Auto-Scaling Cloud Sungguhan
 
