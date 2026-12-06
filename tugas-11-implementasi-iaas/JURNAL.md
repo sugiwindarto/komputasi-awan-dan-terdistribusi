@@ -1,13 +1,34 @@
 # Jurnal Proses — Tugas 11
 
 ## Pemilihan skenario otomasi
-- Skenario dipilih & alasan: ...
+- Skenario dipilih & alasan: **Backup otomatis terjadwal** (`cron` + `rsync`) dengan retensi. Alasannya:
+  - Hasilnya mudah dibuktikan secara visual: folder backup baru muncul dan backup lama terhapus otomatis.
+  - Relevan untuk perusahaan (FoodGo) karena melindungi data penting seperti menu dan transaksi.
+  - Memakai tool standar Linux (`cron`, `rsync`) yang cocok dengan konsep "VM kustom" pada model IaaS.
+- Rancangan singkat: `provision.sh` dijalankan sebagai `ENTRYPOINT` saat container menyala (analog *user data script* EC2). Script membuat data awal, memasang jadwal cron, menjalankan backup pertama, lalu menyalakan daemon cron. Backup disimpan ke `/data/backup/backup-YYYYMMDD-HHMMSS`, dan hanya `RETENTION` backup terbaru yang dipertahankan.
 
 ## Kendala saat build/run
-- ...
+
+| No | Kendala | Penyebab | Solusi |
+| :--- | :--- | :--- | :--- |
+| 1 | `docker build` gagal terhubung ke Docker API (`dockerDesktopLinuxEngine`) | Docker Desktop belum berjalan | Membuka Docker Desktop, menunggu status "Engine running", memeriksa dengan `docker info` |
+| 2 | `docker build` gagal: `open Dockerfile: no such file or directory` | Terminal berada di folder yang salah | Pindah ke folder `tugas-11-implementasi-iaas` dengan `cd`, lalu cek isi folder dengan `dir` |
+| 3 | Log backup tercatat ganda | Fungsi `log()` sudah menulis ke file lewat `tee -a`, sedangkan cron juga mengalihkan stdout ke file yang sama | stdout cron dibuang ke `/dev/null`, hanya stderr yang dialihkan ke log |
+| 4 | Job simulasi transaksi tidak menulis apa pun | Tanda `%` di `crontab` dianggap karakter newline | Di-escape menjadi `\%` |
+| 5 | Nilai `RETENTION` tidak terbaca oleh cron | Cron tidak mewarisi environment container | Konfigurasi (`LOG_FILE`, `SOURCE_DIR`, `BACKUP_DIR`, `RETENTION`) ditulis di bagian atas `/etc/cron.d/foodgo-backup` |
+| 6 | Retensi menghapus backup terbaru, bukan yang terlama | `ls -t` mengurutkan berdasarkan waktu modifikasi, padahal `rsync -a` mempertahankan waktu modifikasi folder sumber sehingga semua backup berwaktu sama | Mengurutkan berdasarkan nama folder (timestamp) dengan `sort -r` |
+| 7 | Risiko script gagal jalan di Linux jika file dibuat di Windows | Akhiran baris CRLF | `sed -i 's/\r$//'` pada `Dockerfile` |
+
+Kendala nomor 3–6 ditemukan saat pengujian awal script, lalu diperbaiki sebelum pengujian akhir di Docker.
 
 ## Bukti otomasi berjalan
-- Ringkasan hasil (detail lengkap di folder bukti/): ...
+- Ringkasan hasil (detail lengkap di folder bukti/):
+  - `docker build` selesai 10/10 langkah (±165 detik) dari `ubuntu:22.04`, image `foodgo-custom-vm:latest` terbentuk.
+  - `docker run --rm -it --name foodgo-vm -e RETENTION=3 foodgo-custom-vm` dijalankan pada 6 Desember 2026, container menyala pukul 15:53:36. Backup pertama langsung dibuat saat boot.
+  - Cron membuat backup baru tiap menit (15:54, 15:55, 15:56, 15:57, 15:58).
+  - Mulai 15:56 backup tertua dihapus otomatis (`155336`, lalu `155401`, lalu `155502`). Pada 15:58, `/data/backup` hanya berisi 3 folder terbaru: `155601`, `155701`, `155801`.
+  - `transaksi.log` bertambah satu baris tiap menit, dan isi file `/etc/cron.d/foodgo-backup` terbaca di dalam container.
+- Daftar bukti: `01-build.png`, `02-run.png`, `03-log-backup.png`, `04-cron.png`, dan `log-docker.txt`. Semuanya berasal dari eksekusi di Docker Desktop (Windows).
 
 ## Log Penggunaan AI (Level 2)
 
@@ -15,4 +36,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 6 Desember 2026 | ChatGPT | Meminta bantuan menganalisis dan menyusun dokumentasi `README.md` Tugas 11 mengenai implementasi IaaS menggunakan Docker sebagai simulasi VM Linux, meliputi pembuatan Dockerfile, script provisioning otomatis, backup berkala menggunakan cron, serta perbandingan container dengan VM. | Membantu menjelaskan konsep IaaS, tahapan provisioning, fungsi Dockerfile dan script otomatisasi, mekanisme backup berkala, retensi backup, serta keterbatasan simulasi Docker dibandingkan VM pada infrastruktur cloud sebenarnya. | Menggunakan saran AI sebagai referensi penyusunan README. Penjelasan, konfigurasi Dockerfile, script provisioning, pengaturan cron, hasil pengujian backup, dan bukti implementasi disesuaikan dengan praktik serta hasil pengujian kelompok. |
