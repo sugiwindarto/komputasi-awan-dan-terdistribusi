@@ -198,9 +198,15 @@ Estimasi kasar di luar free tier (harga on-demand sekitar, wilayah AS; wilayah l
 
 Biaya dapat ditekan dengan *Reserved Instance / Savings Plan*, atau dengan menyalakan instance hanya pada jam backup. Untuk menyimpan hasil backup, S3 (±US$0,023/GB-bulan) jauh lebih murah daripada menambah volume EBS.
 
+Selain perhitungan dasar tersebut, terdapat beberapa detail pengelolaan biaya IaaS yang perlu diperhatikan pada skenario produksi:
+
+- **Perbedaan tagihan saat *Stop* vs. *Terminate*:** Karena skrip backup FoodGo hanya aktif pada jam tertentu (misalnya 1 jam setiap malam), menyalakan VM selama 730 jam penuh membuang sebagian besar biaya compute. Jika instance di-**Stop** di luar jam backup, tagihan compute EC2 dan alamat IPv4 publik berhenti; perusahaan hanya membayar biaya penyimpanan EBS (±US$0,65/bulan). Sebaliknya, perintah **Terminate** menghapus instance beserta root volume secara permanen sehingga seluruh tagihan berhenti.
+- **Pemanfaatan *Spot Instance*:** Karena proses penyalinan `rsync` bersifat *idempotent* (aman diulang apabila terhenti), pekerjaan backup terjadwal cocok dijalankan di atas *Spot Instance* yang memberikan diskon hingga 70–90% dari harga on-demand.
+- **Potensi biaya tersembunyi (*hidden cost*):** Tagihan bulanan dapat membengkak apabila terdapat snapshot EBS lama yang tidak dibersihkan, volume EBS tambahan yang tertinggal saat instance di-terminate, alokasi Elastic IP yang tetap terpasang pada instance berstatus *stopped*, maupun biaya *data transfer* keluar (*egress*) jika hasil backup dikirim ke luar region AWS.
+
 ### Kesimpulan
 
-Skenario backup otomatis berhasil dijalankan di dalam container Docker yang mensimulasikan VM Linux kustom. Image ter-build dari `ubuntu:22.04`, `provision.sh` berjalan otomatis saat container menyala, cron membuat backup tiap menit, dan retensi menyisakan 3 backup terbaru sesuai konfigurasi. Skenario ini termasuk IaaS karena seluruh lapisan di atas virtualisasi (OS, tool, script, dan data) dikelola sendiri oleh perusahaan. Namun container tidak memiliki kernel sendiri, tidak menjalankan init system penuh, dan tidak menyimulasikan jaringan serta penyimpanan cloud, sehingga untuk kebutuhan kernel kustom, OS berbeda, atau isolasi kuat, VM sungguhan tetap diperlukan. Jika di-deploy ke AWS, beban ini cukup ditangani instance kecil dengan biaya sekitar US$12–13 per bulan di luar free tier.
+Skenario backup otomatis berhasil dijalankan di dalam container Docker yang mensimulasikan VM Linux kustom. Image ter-build dari `ubuntu:22.04`, `provision.sh` berjalan otomatis saat container menyala, cron membuat backup tiap menit, dan retensi menyisakan 3 backup terbaru sesuai konfigurasi. Skenario ini termasuk IaaS karena seluruh lapisan di atas virtualisasi (OS, tool, script, dan data) dikelola sendiri oleh perusahaan. Namun container tidak memiliki kernel sendiri, tidak menjalankan init system penuh, dan tidak menyimulasikan jaringan serta penyimpanan cloud, sehingga untuk kebutuhan kernel kustom, OS berbeda, atau isolasi kuat, VM sungguhan tetap diperlukan. Jika di-deploy ke AWS, beban ini cukup ditangani instance kecil dengan biaya sekitar US$12–13 per bulan (24/7 di luar free tier), dan dapat ditekan lebih rendah dengan mematikan instance di luar jam backup serta menyimpan arsip ke S3.
 
 ### Struktur Submission
 
