@@ -147,7 +147,6 @@ File `/etc/cron.d/foodgo-backup` memuat konfigurasi yang diteruskan ke lingkunga
 
 ![Isi file cron](bukti/04-cron.png)
 
-Salinan log dalam bentuk teks tersedia di [`bukti/log-docker.txt`](bukti/log-docker.txt).
 
 ### Analisis No. 1 — Mengapa Skenario Ini Termasuk IaaS
 Dalam model layanan *Infrastructure as a Service* (IaaS), tanggung jawab penyedia *cloud* terbatas pada pengelolaan infrastruktur fisik dan lapisan virtualisasi, meliputi server, jaringan, perangkat penyimpanan, serta *hypervisor*. Sebaliknya, **pelanggan memegang kendali sekaligus tanggung jawab penuh atas sistem operasi (OS), pembaruan keamanan (*patch*), konfigurasi sistem, *runtime*, utilitas pendukung, aplikasi, hingga data di dalamnya.**
