@@ -150,16 +150,17 @@ File `/etc/cron.d/foodgo-backup` memuat konfigurasi yang diteruskan ke lingkunga
 Salinan log dalam bentuk teks tersedia di [`bukti/log-docker.txt`](bukti/log-docker.txt).
 
 ### Analisis No. 1 — Mengapa Skenario Ini Termasuk IaaS
+Dalam model layanan *Infrastructure as a Service* (IaaS), tanggung jawab penyedia *cloud* terbatas pada pengelolaan infrastruktur fisik dan lapisan virtualisasi, meliputi server, jaringan, perangkat penyimpanan, serta *hypervisor*. Sebaliknya, **pelanggan memegang kendali sekaligus tanggung jawab penuh atas sistem operasi (OS), pembaruan keamanan (*patch*), konfigurasi sistem, *runtime*, utilitas pendukung, aplikasi, hingga data di dalamnya.**
 
-Pada IaaS, penyedia hanya mengelola infrastruktur fisik dan virtualisasi (server, jaringan, penyimpanan, hypervisor). **Pelanggan bertanggung jawab atas OS, patch dan konfigurasi, runtime, tool, aplikasi, dan data.** Pada skenario ini, FoodGo sendiri yang memilih OS (Ubuntu), memasang paket (`cron`, `rsync`), menulis dan menjadwalkan script backup, mengatur retensi, serta memastikan data benar-benar ter-backup. Penyedia tidak mengurus satu pun hal itu.
+Pada studi kasus FoodGo, seluruh pengaturan teknis di atas lapisan virtualisasi dikelola secara mandiri oleh tim—mulai dari pemilihan distribusi OS (Ubuntu 22.04), instalasi paket (`cron` dan `rsync`), penulisan serta penjadwalan skrip pencadangan otomatis, penerapan kebijakan retensi, hingga verifikasi hasil *backup*. Penyedia infrastruktur tidak mengintervensi konfigurasi internal tersebut.
 
-| Model | Dikelola penyedia | Dikelola pelanggan | Contoh |
+| Model Layanan | Dikelola Penyedia *Cloud* | Dikelola Pelanggan | Contoh Layanan |
 | :--- | :--- | :--- | :--- |
-| **IaaS** | Hardware, jaringan, virtualisasi | OS, runtime, aplikasi, data | AWS EC2, Azure VM |
-| PaaS | Sampai OS dan runtime | Aplikasi, data | Heroku, Google App Engine |
-| SaaS | Hampir semuanya | Pengaturan akun, data | Google Drive, Gmail |
+| **IaaS** | Perangkat keras fisik, jaringan, virtualisasi | Sistem operasi, *runtime*, aplikasi, data | AWS EC2, Azure Virtual Machines |
+| **PaaS** | Infrastruktur fisik, virtualisasi, sistem operasi, *runtime* | Aplikasi dan data | Heroku, Google App Engine |
+| **SaaS** | Seluruh lapisan infrastruktur, platform, hingga perangkat lunak aplikasi | Konfigurasi akun dan data pengguna | Google Drive, Gmail |
 
-Pada PaaS atau SaaS, pelanggan tidak perlu (dan tidak bisa) mengatur cron atau OS sendiri. Kebebasan memasang tool dan menjadwalkan script sesuka hati adalah ciri IaaS. Dalam simulasi ini, `Dockerfile` berperan sebagai "image VM" dan `provision.sh` sebagai *user data script*.
+Berbeda dengan PaaS atau SaaS yang membatasi akses pengguna terhadap tingkat sistem operasi maupun penjadwalan *daemon* seperti `cron`, IaaS memberikan keleluasaan penuh untuk mengonfigurasi lingkungan server sesuai kebutuhan spesifik perusahaan. Dalam simulasi praktikum ini, `Dockerfile` merepresentasikan citra mesin virtual (*custom VM image*), sedangkan `provision.sh` berfungsi layaknya *user data script* yang mengeksekusi otomasi saat *instance* pertama kali dijalankan.
 
 ### Analisis No. 2 — Docker Container vs VM Sungguhan
 
