@@ -24,6 +24,48 @@ Tanpa memberi tahu semua jawabannya (kalian yang harus menemukan), berikut kateg
 - Dependency yang diimpor tapi tidak dicantumkan versinya di manapun (atau tidak ada `requirements.txt` sama sekali).
 - Asumsi path file lokal (mis. `/Users/nama-developer/...`) yang tidak akan ada di server lain.
 
+## Jawaban
+
+Laporan audit lengkap ada di [`AUDIT-TEMPLATE.md`](AUDIT-TEMPLATE.md). Bagian ini meringkas hasilnya.
+
+### Ringkasan Hasil Audit
+
+| Factor | Pelanggaran di `bad_app.py` | Perbaikan di `fixed_app.py` |
+| :--- | :--- | :--- |
+| **I — Codebase** | Path absolut milik satu developer (`/Users/developer-a/...`, baris 17 dan 30–32) membuat satu codebase tidak portabel ke server atau laptop lain. Dari sisi alur kerja kelompok, ada risiko salinan folder manual atau file lokal/rahasia (`.env`, `.venv/`, `*.log`) ikut ter-commit. | Path lokal dihapus. Satu repositori Git untuk semua lingkungan, dan `.gitignore` mengecualikan `.env`, `.venv/`, `__pycache__/`, dan `*.log`. |
+| **II — Dependencies** | `import requests` (baris 12) tidak dideklarasikan di file dependency mana pun. Di mesin bersih, aplikasi gagal dengan `ModuleNotFoundError`, dan versi antar-mesin bisa berbeda. | `requirements.txt` dengan versi terkunci (`==`) termasuk dependensi turunan, dipasang di *virtual environment* (`.venv`). |
+| **III — Config** | Kredensial dan endpoint ditulis di kode: `DATABASE_URL` berisi username dan password (baris 14), `PAYMENT_API_KEY` live (baris 15), URL *payment gateway* (baris 23). Baris 36 mencetak `DATABASE_URL` lengkap dengan password ke output (stdout/log). Path log lokal juga di-hardcode (baris 17). | Nilai dibaca dari *environment variable* lewat `get_required_env()` dengan validasi *fail-fast* (`sys.exit(1)` bila kosong). `.env.example` mendokumentasikan nama variabel tanpa nilai asli. `safe_db_target()` hanya menampilkan `host:port/nama_db`. Log dialihkan ke `stdout`. |
+
+Perbaikan tambahan di `fixed_app.py` (keamanan dan reliabilitas):
+
+| Perbaikan | Alasan |
+| :--- | :--- |
+| `PAYMENT_TIMEOUT_SECONDS` (default `10`) diteruskan ke `timeout` pada `requests.post()` | Request tidak menggantung bila *payment gateway* lambat |
+| `LOG_LEVEL` (default `INFO`) | Verbositas log bisa diatur per lingkungan |
+
+> **Tindak lanjut keamanan:** nilai `SuperSecret123` dan `sk_live_...` di `bad_app.py` adalah contoh kasus. Pada kasus nyata, kredensial yang pernah ter-commit harus segera dirotasi atau dicabut di penyedia layanan, karena tetap tersimpan di riwayat Git.
+
+### Variabel Konfigurasi
+
+| Variabel | Wajib | Default | Fungsi |
+| :--- | :--- | :--- | :--- |
+| `DATABASE_URL` | Ya | — | URL koneksi database |
+| `PAYMENT_API_KEY` | Ya | — | API key *payment gateway* |
+| `PAYMENT_GATEWAY_URL` | Ya | — | Endpoint notifikasi pembayaran |
+| `PAYMENT_TIMEOUT_SECONDS` | Tidak | `10` | Batas waktu request ke gateway |
+| `LOG_LEVEL` | Tidak | `INFO` | Tingkat verbositas log |
+
+### Bukti
+
+Pengujian dilakukan di dalam *virtual environment* (`.venv`) dengan nilai konfigurasi *dummy* yang diberikan lewat *environment variable* (bukan ditulis di kode), pada 20 Desember 2026. Hasilnya: aplikasi menyala dan berhenti dengan kode keluar `0`. Log koneksi database hanya menampilkan `localhost:5432/orders`, tanpa username dan password.
+
+![Hasil menjalankan fixed_app.py dengan konfigurasi lengkap](bukti/Bukti-fixed_app.png)
+
+### Kesimpulan
+
+`bad_app.py` melanggar tiga faktor sekaligus: path lokal developer (Codebase), dependency yang tidak dideklarasikan (Dependencies), serta kredensial dan endpoint yang di-hardcode (Config). `fixed_app.py` memindahkan konfigurasi ke *environment variable* dengan validasi *fail-fast*, mengunci dependency di `requirements.txt`, dan menghilangkan asumsi path lokal. Tambahan seperti `safe_db_target()` dan log ke `stdout` mencegah kebocoran kredensial lewat log. Hasilnya, satu codebase yang sama bisa dijalankan di laptop mana pun atau server mana pun hanya dengan mengganti nilai konfigurasi.
+
+
 ## Struktur Submission
 
 ```

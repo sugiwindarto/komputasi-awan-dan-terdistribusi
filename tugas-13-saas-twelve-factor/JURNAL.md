@@ -1,7 +1,25 @@
 # Jurnal Proses — Tugas 13
 
 ## Proses audit
-- Pelanggaran yang ditemukan pertama kali vs yang baru ketemu setelah diskusi ulang: ...
+
+Audit dilakukan dengan membaca `bad_app.py` baris per baris, lalu memetakan setiap temuan ke Factor I (Codebase), II (Dependencies), atau III (Config).
+| No | Temuan | Lokasi | Factor | Tingkat kesulitan menemukan |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `import requests` tidak dideklarasikan di file dependency mana pun | Baris 12 | II | Langsung terlihat |
+| 2 | `DATABASE_URL` berisi username dan password | Baris 14 | III | Langsung terlihat |
+| 3 | `PAYMENT_API_KEY` (key live) di kode | Baris 15 | III | Langsung terlihat |
+| 4 | `LOG_PATH` ke `/Users/developer-a/...` dan pemakaiannya di `catat_log()` | Baris 17, 30–32 | III (dan I: tidak portabel) | Langsung terlihat |
+| 5 | URL *payment gateway* di-hardcode di dalam fungsi | Baris 23 | III | Perlu pembacaan lebih teliti (tersembunyi di dalam fungsi) |
+| 6 | `print(f"... {DATABASE_URL}")` mencetak password ke log | Baris 36 | III (kebocoran kredensial) | Perlu pembacaan lebih teliti (masalah muncul saat dijalankan, bukan pada deklarasi) |
+| 7 | `requests.post()` tanpa `timeout` | Baris 22–26 | Reliabilitas (di luar tiga faktor, tapi terkait konfigurasi) | Perlu pembacaan lebih teliti |
+| 8 | Risiko alur kerja kelompok: salinan folder manual atau file lokal/rahasia (`.env`, `.venv/`, `*.log`) ikut ter-commit | Bukan di kode | I | Muncul saat membahas cara kerja kelompok, bukan dari membaca kode |
+
+Temuan 1–4 sesuai dengan tiga kategori petunjuk di soal dan terlihat langsung dari kode. Temuan 5–8 tidak disebut langsung dalam daftar petunjuk soal dan memerlukan pembacaan yang lebih teliti serta pembahasan dampaknya, terutama temuan 6 (kebocoran password lewat log) yang berdampak keamanan paling besar.
+
+* **Pelanggaran yang ditemukan pertama kali vs yang baru ketemu setelah diskusi ulang:**
+  * **Ditemukan pertama kali** (terlihat langsung dari kode dan sesuai petunjuk soal): `DATABASE_URL` dan `PAYMENT_API_KEY` yang di-hardcode (baris 14–15), `LOG_PATH` ke `/Users/developer-a/...` (baris 17), dan `import requests` tanpa file dependency (baris 12).
+  * **Baru ketemu setelah diskusi ulang:** URL *payment gateway* yang di-hardcode di dalam fungsi (baris 23), `print` yang membocorkan password database ke log (baris 36), `requests.post()` tanpa `timeout` (baris 22–26), dan risiko alur kerja Factor I (salinan folder manual serta file lokal/rahasia yang ikut ter-commit).
+
 
 ## Proses perbaikan
 - Kendala saat membuat `fixed_app.py`:
@@ -35,4 +53,6 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 20 Desember 2026 | ChatGPT | Meminta penjelasan konsep umum Twelve-Factor App, khususnya Factor I (Codebase), Factor II (Dependencies), dan Factor III (Config), serta penerapannya dalam pengembangan aplikasi SaaS. | Menjelaskan prinsip satu codebase untuk berbagai lingkungan, deklarasi dependency secara eksplisit, dan pemisahan konfigurasi dari kode sumber menggunakan environment variable. | Menggunakan penjelasan sebagai referensi awal untuk memahami ketiga faktor. Selanjutnya melakukan pemeriksaan dan pencatatan temuan berdasarkan kode sumber secara mandiri. |
+| 20 Desember 2026 | ChatGPT | Meminta brainstorming mengenai praktik pengelolaan konfigurasi aplikasi yang aman dan portabel, termasuk penggunaan environment variable, pengelolaan kredensial, serta pencatatan log aplikasi. | Memberikan gambaran manfaat pemisahan konfigurasi dari kode, penggunaan konfigurasi berbeda untuk setiap lingkungan, dan pentingnya menghindari pencatatan informasi sensitif dalam log. | Menggunakan konsep tersebut sebagai bahan pertimbangan dalam memahami tujuan perbaikan aplikasi. Pemilihan pendekatan, penyesuaian konfigurasi, dan implementasi perbaikan dilakukan berdasarkan kebutuhan proyek. |
+| 20 Desember 2026 | ChatGPT | Meminta ide skenario pengujian aplikasi setelah perbaikan konfigurasi, khususnya untuk memeriksa kondisi environment variable kosong dan kondisi seluruh konfigurasi telah tersedia. | Menyarankan dua skenario pengujian, yaitu pengujian kegagalan saat konfigurasi wajib tidak tersedia dan pengujian startup ketika konfigurasi telah diberikan, serta pemeriksaan hasil keluaran aplikasi. | Menggunakan ide tersebut sebagai acuan pengujian mandiri melalui terminal menggunakan virtual environment dan environment variable sementara. Hasil pengujian diverifikasi melalui kode keluar proses dan output log aplikasi. |
