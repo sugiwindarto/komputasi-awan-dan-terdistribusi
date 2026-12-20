@@ -47,6 +47,22 @@ Temuan 1–4 sesuai dengan tiga kategori petunjuk di soal dan terlihat langsung 
    * **Kendala:** Sesuai cakupan studi kasus, URL *payment gateway* (`example.com`) dan database PostgreSQL tidak benar-benar aktif sehingga fungsi `kirim_notifikasi_pembayaran()` dan koneksi database asli tidak dapat diuji langsung.
    * **Solusi:** Pengujian difokuskan pada dua skenario utama, yaitu validasi *fail-fast* saat konfigurasi kosong (keluar dengan kode `1`) serta keberhasilan *startup* saat seluruh *environment variable* disuplai nilai *dummy* (keluar dengan kode `0` tanpa menampilkan *password* di log).
 
+## Kendala pengujian di WSL Ubuntu
+
+Pada 20 Desember 2026, kami mengulang pengujian di WSL 2 dengan Ubuntu 24.04.4 LTS. Dua kendala pertama muncul sebelum aplikasi sempat dijalankan.
+
+1. **Gagal mengunduh repositori**
+   * **Kendala:** Saat menjalankan `sudo apt update`, muncul pesan `Temporary failure resolving 'security.ubuntu.com'`. Percobaan pertama `git clone` juga terhenti dengan pesan `Could not resolve host: github.com`.
+   * **Tindak lanjut:** Kami mencoba kembali melalui skrip pengujian. Kali ini Git berhasil mengunduh seluruh 125 objek. Kami melanjutkan penyiapan lingkungan Python tanpa mengubah kode aplikasi.
+
+2. **Pembuatan *virtual environment* terhenti**
+   * **Kendala:** Repositori sudah berhasil diunduh, tetapi Python menampilkan pesan `ensurepip is not available` saat membuat `.venv`.
+   * **Solusi:** Kami memasang paket `python3.12-venv` dan menjalankan ulang skrip. [TC-01](bukti/01-WSL-Environment.png) menunjukkan bahwa Python berjalan dari `.venv/bin/python`. Setelah dependensi dipasang, [TC-02](bukti/02-WSL-Dependencies.png) menunjukkan hasil `No broken requirements found.`
+
+3. **Peringatan saat menyalin konfigurasi**
+   * **Kendala:** Saat menyalin `.env.example` ke `.env`, perintah `cp -n` menampilkan peringatan bahwa perilaku opsi `-n` dapat berbeda antarversi.
+   * **Hasil pemeriksaan:** Salinan berhasil dibuat. Pada [TC-03](bukti/03-WSL-Configuration.png), kami memeriksa aturan Git dengan `git check-ignore -v`. File `.env` diabaikan dan `.env.example` tetap terlacak. Pengujian dilanjutkan dengan nilai *dummy* dari templat.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -56,3 +72,4 @@ Temuan 1–4 sesuai dengan tiga kategori petunjuk di soal dan terlihat langsung 
 | 20 Desember 2026 | ChatGPT | Meminta penjelasan konsep umum Twelve-Factor App, khususnya Factor I (Codebase), Factor II (Dependencies), dan Factor III (Config), serta penerapannya dalam pengembangan aplikasi SaaS. | Menjelaskan prinsip satu codebase untuk berbagai lingkungan, deklarasi dependency secara eksplisit, dan pemisahan konfigurasi dari kode sumber menggunakan environment variable. | Menggunakan penjelasan sebagai referensi awal untuk memahami ketiga faktor. Selanjutnya melakukan pemeriksaan dan pencatatan temuan berdasarkan kode sumber secara mandiri. |
 | 20 Desember 2026 | ChatGPT | Meminta brainstorming mengenai praktik pengelolaan konfigurasi aplikasi yang aman dan portabel, termasuk penggunaan environment variable, pengelolaan kredensial, serta pencatatan log aplikasi. | Memberikan gambaran manfaat pemisahan konfigurasi dari kode, penggunaan konfigurasi berbeda untuk setiap lingkungan, dan pentingnya menghindari pencatatan informasi sensitif dalam log. | Menggunakan konsep tersebut sebagai bahan pertimbangan dalam memahami tujuan perbaikan aplikasi. Pemilihan pendekatan, penyesuaian konfigurasi, dan implementasi perbaikan dilakukan berdasarkan kebutuhan proyek. |
 | 20 Desember 2026 | ChatGPT | Meminta ide skenario pengujian aplikasi setelah perbaikan konfigurasi, khususnya untuk memeriksa kondisi environment variable kosong dan kondisi seluruh konfigurasi telah tersedia. | Menyarankan dua skenario pengujian, yaitu pengujian kegagalan saat konfigurasi wajib tidak tersedia dan pengujian startup ketika konfigurasi telah diberikan, serta pemeriksaan hasil keluaran aplikasi. | Menggunakan ide tersebut sebagai acuan pengujian mandiri melalui terminal menggunakan virtual environment dan environment variable sementara. Hasil pengujian diverifikasi melalui kode keluar proses dan output log aplikasi. |
+| 20 Desember 2026 | ChatGPT | Meminta bantuan menyiapkan konfigurasi, memandu pengujian WSL, dan mendokumentasikan hasilnya. | ChatGPT membuat `.env.example`, `.gitignore`, dan skrip lokal `uji13.sh`, lalu membantu menelusuri kendala saat pengujian. | Salman menjalankan pengujian di WSL dan mengunggah enam tangkapan layar. Berdasarkan bukti tersebut, ChatGPT menyusun dan mengunggah analisis di `README.md` serta catatan kendala di `JURNAL.md`. |
