@@ -9,7 +9,6 @@ from urllib.parse import urlparse
 
 import requests
 
-
 def get_required_env(name: str) -> str:
     """Ambil environment variable wajib
     Mengembalikan error jika belum diset.
