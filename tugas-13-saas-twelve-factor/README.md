@@ -2,6 +2,14 @@
 
 **Materi terkait:** Software as a Service (SaaS), Twelve-Factor App Methodology.
 
+## Kontribusi anggota
+
+| Nama | NIM | Kontribusi | Riwayat commit |
+| --- | --- | --- | --- |
+| Jingga Jil Carissa | 103072400121 | Mengaudit `bad_app.py`, menerapkan perbaikan pada `fixed_app.py`, dan mencatat dependensi di `requirements.txt`. Mendokumentasikan proses perbaikan dan hasil uji di macOS. | [JinggaJilca](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-13-saas-twelve-factor?author=JinggaJilca) |
+| Salman Alfarizi | 103072400047 | Menjalankan enam skenario pengujian di WSL Ubuntu dan mengunggah bukti TC-01 hingga TC-06. Menambahkan `.env.example`, `.gitignore`, analisis hasil uji, dan catatan kendala dengan bantuan ChatGPT. | [Caverna-Nexus](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-13-saas-twelve-factor?author=Caverna-Nexus), [salmanalfarisi575](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-13-saas-twelve-factor?author=salmanalfarisi575) |
+| Sugiwindarto | 103072400107 | Merangkum hasil audit Faktor I–III, menjelaskan variabel konfigurasi, dan menulis kesimpulan di `README.md`. Mencatat proses audit di `JURNAL.md`. | [sugiwindarto](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-13-saas-twelve-factor?author=sugiwindarto) |
+
 ## Studi Kasus
 
 Aplikasi SaaS sering **rusak saat dipindahkan** dari laptop developer ke lingkungan produksi ("kerja di laptop saya, kok di server error?"). Penyebab paling umum: konfigurasi hardcoded, dependency tidak terkunci versinya, dan asumsi lingkungan lokal yang tidak berlaku di server.
