@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | Jingga Jil Carissa | 103072400121 | Membuat dan menguji *route* `/` dan `/health` pada aplikasi Flask, menyiapkan `requirements.txt`, serta melakukan *deploy* ke PythonAnywhere. Mendokumentasikan bukti pengujian dan kendala saat *deploy*. | [JinggaJilca](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-12-implementasi-paas?author=JinggaJilca) |
 | Salman Alfarizi | 103072400047 | Memilih Soal 3 dan menggunakan hasil Tugas 11 dan 12 sebagai acuan. Menambahkan pembahasan keterbatasan PythonAnywhere, penggunaan Docker dan VM pada IaaS, serta log AI dengan bantuan ChatGPT. | [Caverna-Nexus](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-12-implementasi-paas?author=Caverna-Nexus) |
-| Sugiwindarto | 103072400107 | Belum ada commit dari akun `sugiwindarto` di folder Tugas 12 pada cabang `main` saat tabel ini disusun. | [sugiwindarto](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-12-implementasi-paas?author=sugiwindarto) |
+| Sugiwindarto | 103072400107 | Mengerjakan soal 2, perbandingan tanggung jawab kalian vs tanggung jawab platform serta kaitan shared responsibility |[sugiwindarto](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-12-implementasi-paas?author=sugiwindarto) |
 
 ## Studi Kasus
 
@@ -58,7 +58,27 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 
 ## Soal 2: Tabel perbandingan **tanggung jawab kalian vs tanggung jawab platform** (kaitkan ke *Shared Responsibility* yang akan dibahas lebih dalam di Tugas 14).
 
+Pada PythonAnywhere, platform mengelola semua lapisan sampai ke server web dan runtime Python, sedangkan kelompok mengurus kode, dependensi, dan konfigurasi aplikasinya.
 
+| No | Aspek | Tanggung Jawab Platform (PythonAnywhere) | Tanggung Jawab Kelompok |
+| :--- | :--- | :--- | :--- |
+| 1 | Infrastruktur fisik dan virtualisasi | Menyediakan dan memelihara pusat data, server fisik, jaringan, serta lapisan virtualisasi yang menjalankan aplikasi. | Tidak ada. Kelompok tidak mengakses maupun mengelola infrastruktur fisik. |
+| 2 | Sistem operasi dan pembaruan keamanan | Memasang, mengonfigurasi, dan menerapkan *patch* keamanan pada sistem operasi server. | Tidak ada. Kelompok tidak memiliki akses *root* untuk mengubah sistem operasi. |
+| 3 | Web server dan penghubung ke aplikasi (WSGI) | Menyediakan dan mengoperasikan web server yang meneruskan permintaan pengguna ke aplikasi Python. | Mengisi file konfigurasi WSGI agar web server memuat objek `application` milik aplikasi Flask. |
+| 4 | HTTPS dan sertifikat TLS | Menerbitkan dan memperbarui sertifikat secara otomatis untuk domain aplikasi (pada dashboard tertulis "Automatically provided for this hostname"). | Tidak ada. Kelompok tidak perlu memasang atau memperbarui sertifikat. |
+| 5 | Domain dan URL publik | Menyediakan subdomain `jinggajilcarissa.pythonanywhere.com` yang dapat diakses publik. | Menentukan nama akun yang menjadi bagian dari URL dan mencantumkan URL tersebut pada laporan. |
+| 6 | Runtime Python | Menyediakan beberapa versi Python yang sudah terpasang pada server. | Memilih versi yang digunakan (Python 3.13) dan memastikan kode kompatibel dengan versi tersebut. |
+| 7 | *Virtual environment* dan dependensi | Menyediakan konsol Bash untuk menjalankan perintah. | Membuat `venv` dan memasang dependensi dari `requirements.txt` dengan `pip install`, serta mengatur kolom *Virtualenv* pada tab Web. |
+| 8 | Kode aplikasi | Tidak ada. Platform tidak menulis atau memeriksa isi kode. | Menulis dan menguji `app.py` (rute `/` dan `/health`), serta memperbaiki kesalahan pada kode. |
+| 9 | Konfigurasi aplikasi web | Menyediakan halaman konfigurasi (tab Web) untuk mengatur lokasi kode dan file WSGI. | Mengisi path *source code* dengan benar. Kesalahan path inilah yang menyebabkan `ModuleNotFoundError` pada kendala *deploy* kami (lihat `JURNAL.md`). |
+| 10 | Penerapan perubahan | Menyediakan tombol **Reload** untuk memuat ulang aplikasi. | Menekan **Reload** setiap kali kode atau konfigurasi diubah. |
+| 11 | Pemantauan dan penelusuran masalah | Menyediakan *access log*, *error log*, dan *server log* yang dapat dibuka dari dashboard. | Membaca log, menafsirkan pesan kesalahan, dan memperbaiki penyebabnya. |
+| 12 | Keberlangsungan aplikasi pada paket gratis | Menonaktifkan situs jika pemilik akun tidak memperpanjang masa aktif; batas saat ini 20 Januari 2027. | Masuk ke akun dan menekan tombol **Run until 1 month from today** sebelum batas waktu agar aplikasi tetap dapat diakses. |
+| 13 | Keamanan aplikasi, data, dan akun | Mengamankan infrastruktur dan lapisan platform. | Mengamankan kode, data aplikasi, serta kredensial akun PythonAnywhere dan GitHub milik kelompok. |
+
+**Kaitan dengan *Shared Responsibility*,** tanggung jawab keamanan dan pengelolaan dibagi antara penyedia dan pelanggan, dan pembagiannya bergeser sesuai model layanan. Pada PaaS, penyedia memikul lapisan infrastruktur sampai runtime, sedangkan pelanggan tetap memikul **kode, data, dan pengelolaan akses/akun**. Hal ini terlihat pada tugas ini: OS, web server, dan HTTPS diurus platform, tetapi kendala *deploy* kami justru berasal dari bagian milik kelompok, yaitu path *source code* dan isi file WSGI.
+
+**Dibandingkan IaaS (Tugas 11):** di Tugas 11 kelompok harus mengurus OS, paket, dan konfigurasi server sendiri (lewat `Dockerfile` dan `provision.sh`). Di PaaS, lapisan itu sudah dialihkan ke platform, sehingga kelompok bisa fokus pada kode aplikasi.
 
 ## Soal 3: Apa yang terjadi jika aplikasi kalian butuh **library sistem operasi khusus** yang tidak didukung platform PaaS (mis. driver khusus) — jelaskan kapan justru IaaS/kontainer custom (Tugas 11) lebih tepat dibanding PaaS.
 
