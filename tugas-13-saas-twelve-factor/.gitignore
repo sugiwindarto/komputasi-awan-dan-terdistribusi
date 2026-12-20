@@ -1,0 +1,13 @@
+# Konfigurasi lokal dan kredensial
+.env
+.env.*
+!.env.example
+
+# Lingkungan virtual dan cache Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Log aplikasi
+*.log
