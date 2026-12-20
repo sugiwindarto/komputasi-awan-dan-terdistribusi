@@ -2,6 +2,14 @@
 
 **Materi terkait:** Platform as a Service (PaaS).
 
+## Kontribusi anggota
+
+| Nama | NIM | Kontribusi | Riwayat commit |
+| --- | --- | --- | --- |
+| Jingga Jil Carissa | 103072400121 | Membuat dan menguji *route* `/` dan `/health` pada aplikasi Flask, menyiapkan `requirements.txt`, serta melakukan *deploy* ke PythonAnywhere. Mendokumentasikan bukti pengujian dan kendala saat *deploy*. | [JinggaJilca](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-12-implementasi-paas?author=JinggaJilca) |
+| Salman Alfarizi | 103072400047 | Memilih Soal 3 dan menggunakan hasil Tugas 11 dan 12 sebagai acuan. Menambahkan pembahasan keterbatasan PythonAnywhere, penggunaan Docker dan VM pada IaaS, serta log AI dengan bantuan ChatGPT. | [Caverna-Nexus](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-12-implementasi-paas?author=Caverna-Nexus) |
+| Sugiwindarto | 103072400107 | Belum ada commit dari akun `sugiwindarto` di folder Tugas 12 pada cabang `main` saat tabel ini disusun. | [sugiwindarto](https://github.com/sugiwindarto/komputasi-awan-dan-terdistribusi/commits/main/tugas-12-implementasi-paas?author=sugiwindarto) |
+
 ## Studi Kasus
 
 Pengembang FoodGo ingin fokus menulis **kode aplikasi Python** tanpa mau mengurus sistem operasi server, *patching* keamanan, atau konfigurasi web server — inilah nilai jual utama PaaS dibanding IaaS (Tugas 11).
