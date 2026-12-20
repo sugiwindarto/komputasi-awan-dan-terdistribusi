@@ -61,6 +61,23 @@ Pengujian dilakukan di dalam *virtual environment* (`.venv`) dengan nilai konfig
 
 ![Hasil menjalankan fixed_app.py dengan konfigurasi lengkap](bukti/Bukti-fixed_app.png)
 
+### Analisis hasil pengujian di WSL Ubuntu
+
+Setelah uji awal di macOS, kami menjalankan `fixed_app.py` dari commit `8711d58` di WSL 2 pada 20 Desember 2026. Kami ingin memastikan aplikasi dapat dijalankan di laptop lain dan melihat responsnya ketika salah satu konfigurasi wajib tidak tersedia.
+
+| Bukti | Pengujian | Hasil |
+| :--- | :--- | :--- |
+| [TC-01](bukti/01-WSL-Environment.png) | Lingkungan pengujian | Python 3.12.3 berjalan dari `.venv` di Ubuntu 24.04.4 LTS. |
+| [TC-02](bukti/02-WSL-Dependencies.png) | Versi dependensi | Kelima paket pada `pip freeze` sesuai dengan `app/requirements.txt`. `pip check` tidak menemukan konflik. |
+| [TC-03](bukti/03-WSL-Configuration.png) | Konfigurasi lokal | Git mengabaikan `.env`, `.venv/`, dan `app/test.log`. File `.env.example` dan `.gitignore` tetap terlacak. |
+| [TC-04](bukti/04-WSL-Startup-Success.png) | Konfigurasi lengkap | Aplikasi menampilkan `Aplikasi dimulai` dan keluar dengan kode `0`. Log hanya menampilkan `localhost:5432/orders` sebagai tujuan koneksi. |
+| [TC-05](bukti/05-WSL-Fail-Fast.png) | Validasi *fail-fast* | Kami menghilangkan `DATABASE_URL`, `PAYMENT_API_KEY`, dan `PAYMENT_GATEWAY_URL` secara bergantian. Setiap percobaan menghasilkan pesan yang menyebut variabel yang hilang dan kode keluar `1`. |
+| [TC-06](bukti/06-WSL-Portability.png) | Perubahan `DATABASE_URL` | Tujuan pada log berubah dari `localhost:5432/orders` menjadi `127.0.0.1:5433/orders_test`. Kedua proses keluar dengan kode `0` dan `git diff` tidak menunjukkan perubahan pada `fixed_app.py`. |
+
+Pada **Factor II (Dependencies)**, kami dapat memasang versi paket yang sama di lingkungan Python terpisah. Pada **Factor III (Config)**, hasil TC-05 dan TC-06 menunjukkan perbedaan antara konfigurasi yang hilang dan nilai konfigurasi yang berubah. Aplikasi berhenti saat variabel wajib tidak tersedia, tetapi tetap dapat dijalankan ketika alamat tujuan diganti tanpa menyunting kode.
+
+Pengujian ini menggunakan nilai *dummy*. Pesan `Menghubungkan ke database` hanya menunjukkan alamat yang dibaca aplikasi. Pengujian belum mencakup koneksi PostgreSQL maupun pengiriman notifikasi ke *payment gateway*.
+
 ### Kesimpulan
 
 `bad_app.py` melanggar tiga faktor sekaligus: path lokal developer (Codebase), dependency yang tidak dideklarasikan (Dependencies), serta kredensial dan endpoint yang di-hardcode (Config). `fixed_app.py` memindahkan konfigurasi ke *environment variable* dengan validasi *fail-fast*, mengunci dependency di `requirements.txt`, dan menghilangkan asumsi path lokal. Tambahan seperti `safe_db_target()` dan log ke `stdout` mencegah kebocoran kredensial lewat log. Hasilnya, satu codebase yang sama bisa dijalankan di laptop mana pun atau server mana pun hanya dengan mengganti nilai konfigurasi.
