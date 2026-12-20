@@ -33,8 +33,12 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 ## Analisis yang Wajib Ditulis di `README.md`
 
 1. Link aplikasi yang aktif + screenshot aplikasi diakses dari browser.
+🌐 URL Publik https://jinggajilcarissa.pythonanywhere.com/
 2. Tabel perbandingan **tanggung jawab kalian vs tanggung jawab platform** (kaitkan ke *Shared Responsibility* yang akan dibahas lebih dalam di Tugas 14).
+
 3. Apa yang terjadi jika aplikasi kalian butuh **library sistem operasi khusus** yang tidak didukung platform PaaS (mis. driver khusus) — jelaskan kapan justru IaaS/kontainer custom (Tugas 11) lebih tepat dibanding PaaS.
+
+
 
 ## Struktur Submission
 
