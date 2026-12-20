@@ -54,7 +54,27 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 
 ## Soal 3: Apa yang terjadi jika aplikasi kalian butuh **library sistem operasi khusus** yang tidak didukung platform PaaS (mis. driver khusus) — jelaskan kapan justru IaaS/kontainer custom (Tugas 11) lebih tepat dibanding PaaS.
 
+### Keterbatasan PaaS
 
+Pada Tugas 12, kami menjalankan aplikasi Flask di PythonAnywhere dengan memasang dependensi Python dari `requirements.txt` di dalam *virtual environment* dan mengatur WSGI. Namun, PythonAnywhere tidak memberikan akses *root* sehingga kami tidak dapat memasang paket sistem menggunakan `apt`.
+
+Misalnya, jika FoodGo menambahkan fitur pembuatan struk transaksi dalam format PDF menggunakan WeasyPrint, fitur tersebut memerlukan pustaka sistem seperti Pango. Jika Pango tidak tersedia atau versinya tidak sesuai, pemasangan WeasyPrint melalui `pip` saja belum tentu cukup. Aplikasi dapat gagal saat memuat WeasyPrint atau ketika membuat struk. Sebelum berpindah platform, kami perlu memeriksa ketersediaan Pango dan versi yang didukung.
+
+### Kapan IaaS atau *custom container* lebih tepat digunakan?
+
+Pada [Tugas 11](../tugas-11-implementasi-iaas/Dockerfile), kami menggunakan Docker untuk menyimulasikan lingkungan IaaS. Kami memilih *base image* `ubuntu:22.04` dan memasang `cron`, `rsync`, serta `curl` melalui `Dockerfile`. Pendekatan serupa dapat digunakan untuk menyertakan Pango dalam *image* aplikasi FoodGo jika layanan tujuan mendukung *custom container*.
+
+| Aspek | PaaS (PythonAnywhere) | *Custom container* (Docker) | IaaS (VM) |
+| :--- | :--- | :--- | :--- |
+| Instalasi paket sistem | Terbatas pada akses yang diberikan platform | Paket ditentukan melalui `Dockerfile` | Paket dapat dipasang melalui akses administrator |
+| Pengelolaan kernel | Dikelola platform | Berbagi kernel dengan *host* | VM memiliki kernel sendiri |
+| Pemeliharaan oleh tim | Aplikasi dan dependensi Python | Aplikasi, dependensi, dan pembaruan *image* | Aplikasi, dependensi, serta pembaruan dan keamanan sistem operasi VM |
+
+Jika kebutuhan FoodGo hanya berupa tambahan pustaka sistem seperti Pango, *custom container* sudah memadai selama kernel *host* mendukungnya. Jika aplikasi memerlukan driver khusus yang harus dipasang sebagai modul kernel, mengubah `Dockerfile` saja tidak cukup. Dalam kondisi tersebut, VM pada IaaS lebih sesuai apabila penyedia mendukung perangkat dan driver yang dibutuhkan.
+
+### Kesimpulan
+
+Untuk aplikasi FoodGo pada Tugas 12, PythonAnywhere masih memenuhi kebutuhan kami karena aplikasi hanya menampilkan nama kelompok, waktu server, dan status melalui endpoint `/health`. Beralih ke IaaS saat ini akan menambah pekerjaan pemeliharaan sistem operasi tanpa manfaat yang diperlukan oleh fitur tersebut.
 
 
 
